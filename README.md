@@ -5,8 +5,6 @@ namespace. It is shared by the Connect Agent, the Telemetry Management Service (
 service and the Telemetry CLI, so that every component builds, parses and validates topics in exactly the
 same way.
 
-It implements the specs TM102 (Topic Namespace & User Properties) and TM103 (Topic Selectors).
-
 ## Packages
 
 | Package | Provides |
@@ -25,14 +23,6 @@ Packages land incrementally; see the [issues](https://github.com/canonical/telem
 - **One implementation.** Components must use this module rather than re-implement the namespace rules.
 - **No runtime dependencies.** Only the Go standard library is imported by non-test code.
 - **Small, stable API.** Packages expose plain functions and value types, with no I/O and no global state.
-
-## Versioning
-
-The module follows [semantic versioning](https://semver.org/), and releases are cut automatically from
-[conventional commits](https://www.conventionalcommits.org/) on `main`.
-
-- `v0.x` until the namespace v2 release: the API may change between minor versions.
-- `v1.0.0` with the namespace v2 release, after which breaking changes need a new major version.
 
 ## Development
 
