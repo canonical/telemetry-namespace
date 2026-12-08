@@ -34,7 +34,9 @@ golangci-lint run ./...   # lint, as run in CI
 
 CI runs lint and test, a code scan (gosec, Trivy) and a repo scan (Gitleaks, zizmor) on every pull
 request, and semantic-release on `main`. The workflows mirror the team's shared SSDLC workflows, inlined
-because a public repository can't call reusable workflows from an internal one.
+because a public repository can't call reusable workflows from an internal one. TiCS and the SSDLC
+compliance check run on a schedule from canonical/telemetry-ssdlc, which finds the scan runs here by
+workflow and job name, so keep those names in step with the shared workflows.
 
 ## Security
 
