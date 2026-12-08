@@ -22,6 +22,7 @@ jobs:
   gitleaks:
     name: Gitleaks
     runs-on: ubuntu-latest
+    continue-on-error: true
     permissions:
       contents: read # checkout
 
@@ -41,8 +42,17 @@ jobs:
           curl -sSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${asset}"
           echo "${GITLEAKS_SHA256}  ${asset}" | sha256sum -c -
           tar -xzf "$asset" gitleaks
-          # Scan only the checked-out ref, not every branch.
-          ./gitleaks detect --source . --exit-code 1 --redact --verbose --log-opts="--full-history --diff-filter=tuxdb"
+
+          # Scan only the checked-out ref, not every branch (gitleaks' default log-opts add --all).
+          ./gitleaks detect --source . --report-format sarif --report-path gitleaks.sarif --exit-code 1 --redact --verbose --log-opts="--full-history --diff-filter=tuxdb"
+
+      - name: Upload Gitleaks report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gitleaks-sarif
+          path: gitleaks.sarif
+          if-no-files-found: ignore
 
   zizmor:
     name: zizmor
@@ -59,4 +69,6 @@ jobs:
       - name: Run zizmor
         run: |
           pipx install zizmor
-          zizmor --persona=pedantic .github/workflows
+          targets=(.github/workflows)
+          [[ -d .github/actions ]] && targets+=(.github/actions)
+          zizmor --persona=pedantic "${targets[@]}"

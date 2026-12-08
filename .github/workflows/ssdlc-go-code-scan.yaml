@@ -34,13 +34,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
+        uses: $/.github/actions/go-setup
 
       - name: Install gosec
-        run: go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+        run: go install github.com/securego/gosec/v2/cmd/gosec@latest
 
       - name: Run gosec
         run: gosec -quiet -confidence medium -verbose=text ./...
@@ -58,9 +55,4 @@ jobs:
           persist-credentials: false
 
       - name: Run Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          severity: CRITICAL,HIGH
-          exit-code: 1
+        uses: $/.github/actions/trivy-fs-scan
