@@ -23,28 +23,18 @@ jobs:
       contents: read # checkout
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Read Go version from go.mod
-        id: go-version
-        run: |
-          version=$(awk '$1 == "go" { split($2, v, "."); print v[1] "." v[2]; exit }' go.mod)
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-
       - name: Setup Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: ${{ steps.go-version.outputs.version }}
-          check-latest: true
-          cache-dependency-path: go.sum
+        uses: $/.github/actions/go-setup
 
       - name: Check go mod tidy
         run: |
           go mod tidy
-          git diff --exit-code -- go.mod go.sum
+          git diff --exit-code go.mod go.sum
 
       - name: Build
         run: go build ./...
